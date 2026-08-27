@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astral — Student Progress, Mapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A0F1E;
+    --bg-panel: #111A2E;
+    --bg-panel-2: #16233D;
+    --line: #26314C;
+    --ink: #E7ECF6;
+    --ink-muted: #8C9BBF;
+    --gold: #E9BB56;
+    --teal: #57D6C4;
+    --radius: 14px;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before{
+    content:"";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, rgba(231,236,246,0.35), transparent),
+      radial-gradient(1px 1px at 140px 90px, rgba(231,236,246,0.25), transparent),
+      radial-gradient(1px 1px at 300px 40px, rgba(231,236,246,0.3), transparent),
+      radial-gradient(1px 1px at 420px 150px, rgba(231,236,246,0.2), transparent),
+      radial-gradient(1px 1px at 550px 60px, rgba(231,236,246,0.3), transparent),
+      radial-gradient(1px 1px at 700px 200px, rgba(231,236,246,0.2), transparent),
+      radial-gradient(1px 1px at 850px 80px, rgba(231,236,246,0.3), transparent),
+      radial-gradient(1px 1px at 950px 260px, rgba(231,236,246,0.2), transparent);
+    background-repeat: repeat;
+    background-size: 1000px 400px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  a{ color: inherit; }
+
+  .wrap{ max-width: 1080px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+  header{
+    display:flex; align-items:center; justify-content: space-between;
+    padding: 28px 0;
+    position: relative; z-index: 2;
+  }
+  .brand{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    display:flex; align-items:center; gap: 8px;
+  }
+  .brand .dot{ width:6px; height:6px; border-radius:50%; background: var(--gold); box-shadow: 0 0 8px 2px rgba(233,187,86,0.6); }
+  nav a{ text-decoration:none; color: var(--ink-muted); font-size: 14px; margin-left: 28px; transition: color .2s; }
+  nav a:hover{ color: var(--ink); }
+
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom: 22px;
+  }
+  .eyebrow::before{ content:""; width: 24px; height:1px; background: var(--teal); opacity:.6; }
+
+  .hero{
+    padding: 60px 0 20px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 48px;
+    align-items: center;
+  }
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(38px, 5vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    max-width: 11ch;
+  }
+  h1 em{ font-style: italic; color: var(--gold); }
+  .lede{
+    margin-top: 20px;
+    color: var(--ink-muted);
+    font-size: 17px;
+    max-width: 46ch;
+  }
+  .cta-row{ display:flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; }
+  .btn{
+    font-size: 14px; font-weight: 600; padding: 13px 22px; border-radius: 999px;
+    text-decoration: none; display:inline-flex; align-items:center; gap: 8px;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn-primary{ background: var(--gold); color: #16131A; }
+  .btn-primary:hover{ background: #f2c869; }
+  .btn-ghost{ border: 1px solid var(--line); color: var(--ink); }
+  .btn-ghost:hover{ border-color: #3a4a6b; background: rgba(255,255,255,0.03); }
+
+  .chart-card{
+    background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 22px 18px;
+  }
+  .chart-card .cap{
+    display:flex; justify-content: space-between; align-items:baseline;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted);
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px;
+  }
+  .chart-card svg{ width:100%; height:auto; display:block; }
+
+  .path-line{
+    fill:none; stroke: var(--gold); stroke-width: 2;
+    stroke-dasharray: 900; stroke-dashoffset: 900;
+    animation: draw 1.8s ease forwards .3s;
+  }
+  .path-line-2{
+    fill:none; stroke: var(--teal); stroke-width: 1.5; opacity: 0.65;
+    stroke-dasharray: 900; stroke-dashoffset: 900;
+    animation: draw 1.8s ease forwards .55s;
+  }
+  @keyframes draw{ to{ stroke-dashoffset: 0; } }
+  .star{ fill: var(--gold); opacity:0; animation: pop .4s ease forwards; }
+  .star.teal{ fill: var(--teal); }
+  @keyframes pop{ to{ opacity:1; } }
+  .chart-label{ font-family:'JetBrains Mono', monospace; font-size: 9.5px; fill: var(--ink-muted); }
+
+  @media (prefers-reduced-motion: reduce){
+    .path-line, .path-line-2{ animation:none; stroke-dashoffset:0; }
+    .star{ animation:none; opacity:1; }
+  }
+
+  section{ padding: 70px 0; border-top: 1px solid var(--line); }
+  .section-head{ max-width: 56ch; margin-bottom: 44px; }
+  h2{
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: clamp(26px, 3vw, 34px); margin-bottom: 12px;
+  }
+  .section-head p{ color: var(--ink-muted); font-size: 15.5px; }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .card{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+  }
+  .card .mark{
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom: 16px;
+  }
+  .card .mark span{ width:6px; height:6px; border-radius:50%; background: var(--gold); }
+  .card h3{ font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .card p{ color: var(--ink-muted); font-size: 14px; }
+  .card .status{
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--teal); margin-top: 14px; display:inline-block;
+  }
+  .card .status.planned{ color: var(--ink-muted); }
+
+  .stack-row{ display:flex; flex-wrap: wrap; gap: 10px; }
+  .chip{
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 14px; color: var(--ink-muted);
+  }
+
+  .code-card{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .code-card .bar{
+    display:flex; gap:6px; padding: 14px 18px; border-bottom: 1px solid var(--line);
+  }
+  .code-card .bar span{ width:9px; height:9px; border-radius:50%; background: var(--line); }
+  .code-card pre{
+    padding: 22px; overflow-x:auto;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink);
+    line-height: 1.7;
+  }
+  .code-card .cmt{ color: var(--ink-muted); }
+  .code-card .gold{ color: var(--gold); }
+
+  footer{
+    padding: 40px 0 60px; border-top: 1px solid var(--line);
+    display:flex; justify-content: space-between; align-items:center;
+    color: var(--ink-muted); font-size: 13px; flex-wrap: wrap; gap: 12px;
+  }
+  footer a{ text-decoration:none; }
+  footer a:hover{ color: var(--ink); }
+
+  @media (max-width: 820px){
+    .hero{ grid-template-columns: 1fr; }
+    .grid{ grid-template-columns: 1fr; }
+    header{ flex-direction: column; align-items: flex-start; gap: 14px; }
+    nav a{ margin-left: 0; margin-right: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span> Astral</div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#stack">Stack</a>
+      <a href="#start">Get started</a>
+    </nav>
+  </header>
+
+  <section class="hero" style="border-top:none; padding-top:20px;">
+    <div>
+      <div class="eyebrow">Student progress tracker</div>
+      <h1>Chart every student's <em>rise</em>.</h1>
+      <p class="lede">Astral turns scattered grades, attendance, and assessments into a single trajectory per student — so growth is something you can see, not just file away.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#start">View on GitHub</a>
+        <a class="btn btn-ghost" href="#start">Read the docs</a>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cap"><span>Maya R. — Term progress</span><span>Grade 8</span></div>
+      <svg viewBox="0 0 380 190">
+        <line x1="0" y1="150" x2="380" y2="150" stroke="#26314C" stroke-width="1"/>
+        <line x1="0" y1="100" x2="380" y2="100" stroke="#26314C" stroke-width="1"/>
+        <line x1="0" y1="50"  x2="380" y2="50"  stroke="#26314C" stroke-width="1"/>
+
+        <path class="path-line" d="M10,150 L100,120 L190,95 L280,55 L370,30"/>
+        <path class="path-line-2" d="M10,140 L100,135 L190,110 L280,105 L370,80"/>
+
+        <circle class="star" cx="10" cy="150" r="4" style="animation-delay:.4s"/>
+        <circle class="star" cx="100" cy="120" r="4" style="animation-delay:.7s"/>
+        <circle class="star" cx="190" cy="95" r="4" style="animation-delay:1.0s"/>
+        <circle class="star" cx="280" cy="55" r="4" style="animation-delay:1.3s"/>
+        <circle class="star" cx="370" cy="30" r="5" style="animation-delay:1.6s"/>
+
+        <circle class="star teal" cx="10" cy="140" r="3" style="animation-delay:.5s"/>
+        <circle class="star teal" cx="100" cy="135" r="3" style="animation-delay:.8s"/>
+        <circle class="star teal" cx="190" cy="110" r="3" style="animation-delay:1.1s"/>
+        <circle class="star teal" cx="280" cy="105" r="3" style="animation-delay:1.4s"/>
+        <circle class="star teal" cx="370" cy="80" r="3" style="animation-delay:1.7s"/>
+
+        <text x="10" y="172" class="chart-label">Sep</text>
+        <text x="100" y="172" class="chart-label">Oct</text>
+        <text x="190" y="172" class="chart-label">Nov</text>
+        <text x="280" y="172" class="chart-label">Dec</text>
+        <text x="355" y="172" class="chart-label">Jan</text>
+      </svg>
+      <div class="cap" style="margin-top:6px; margin-bottom:0;">
+        <span style="color:var(--gold)">● Reading</span>
+        <span style="color:var(--teal)">● Math</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="section-head">
+      <h2>Built for the whole term, not one report card.</h2>
+      <p>Everything a teacher or admin needs to see where a student stands — and where they're headed.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="mark"><span></span></div>
+        <h3>Roster management</h3>
+        <p>Keep class lists, enrollment details, and student profiles in one place.</p>
+        <span class="status planned">In progress</span>
+      </div>
+      <div class="card">
+        <div class="mark"><span></span></div>
+        <h3>Score entry</h3>
+        <p>Log assignment and assessment results as they come in, by subject or skill.</p>
+        <span class="status planned">In progress</span>
+      </div>
+      <div class="card">
+        <div class="mark"><span></span></div>
+        <h3>Progress dashboards</h3>
+        <p>See trends over a term, a subject, or a single skill — not just a snapshot.</p>
+        <span class="status planned">Planned</span>
+      </div>
+      <div class="card">
+        <div class="mark"><span></span></div>
+        <h3>Attendance & participation</h3>
+        <p>Track presence alongside performance to catch the full picture early.</p>
+        <span class="status planned">Planned</span>
+      </div>
+      <div class="card">
+        <div class="mark"><span></span></div>
+        <h3>Exportable reports</h3>
+        <p>Generate PDF or CSV reports ready to share at conferences or with parents.</p>
+        <span class="status planned">Planned</span>
+      </div>
+      <div class="card">
+        <div class="mark"><span></span></div>
+        <h3>Role-based access</h3>
+        <p>Separate views for teachers, admins, and parents — everyone sees what they need.</p>
+        <span class="status planned">Planned</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="section-head">
+      <h2>Tech stack</h2>
+      <p>Update this once the stack is finalized — placeholders shown below.</p>
+    </div>
+    <div class="stack-row">
+      <span class="chip">React</span>
+      <span class="chip">Node.js / Express</span>
+      <span class="chip">PostgreSQL</span>
+      <span class="chip">Tailwind CSS</span>
+      <span class="chip">Chart.js</span>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="section-head">
+      <h2>Get started</h2>
+      <p>Clone the repo and run it locally.</p>
+    </div>
+    <div class="code-card">
+      <div class="bar"><span></span><span></span><span></span></div>
+      <pre><span class="cmt"># Clone the repository</span>
+<span class="gold">git</span> clone https://github.com/your-username/astral.git
+<span class="gold">cd</span> astral
+
+<span class="cmt"># Install dependencies</span>
+<span class="gold">npm</span> install
+
+<span class="cmt"># Run the app</span>
+<span class="gold">npm</span> start</pre>
+    </div>
+  </section>
+
+  <footer>
+    <span>Astral — MIT License</span>
+    <a href="#">github.com/your-username/astral</a>
+  </footer>
+</div>
+
+</body>
+</html>
